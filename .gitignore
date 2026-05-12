@@ -1,0 +1,12 @@
+.venv/
+.venv311/
+.cache/
+__pycache__/
+*.mp4
+.vscode/
+error_logs/
+*.lnk
+node_modules/
+dist/
+build/
+

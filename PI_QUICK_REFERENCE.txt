@@ -1,0 +1,102 @@
+╔══════════════════════════════════════════════════════════════════════════════╗
+║                    RASPBERRY PI QUICK REFERENCE CARD                         ║
+╚══════════════════════════════════════════════════════════════════════════════╝
+
+┌─ DEPLOY FROM WINDOWS ─────────────────────────────────────────────────────┐
+│ .\deploy_to_pi.ps1 -PiUser pi -PiHost 192.168.1.50 -InstallService       │
+└───────────────────────────────────────────────────────────────────────────┘
+
+┌─ ON RASPBERRY PI ─────────────────────────────────────────────────────────┐
+│ cd ~/human-detector                                                        │
+│ source .venv/bin/activate                                                  │
+│ python diagnose_pi.py              # Run diagnostic first!                 │
+│ ./start_tebs_backend_pi.sh         # Start backend manually               │
+└───────────────────────────────────────────────────────────────────────────┘
+
+┌─ CHECK SERVICE ───────────────────────────────────────────────────────────┐
+│ sudo systemctl status tebs-humdetector.service                            │
+│ sudo systemctl restart tebs-humdetector.service                           │
+│ journalctl -u tebs-humdetector.service -n 100 --no-pager                  │
+└───────────────────────────────────────────────────────────────────────────┘
+
+┌─ TEST FROM BROWSER ───────────────────────────────────────────────────────┐
+│ http://<pi-ip>:8000/api/health                                            │
+│ http://<pi-ip>:8000/api/status                                            │
+│ http://<pi-ip>:8000/stream/rgb.mjpg                                       │
+│ http://<pi-ip>:8000/stream/depth.mjpg                                     │
+└───────────────────────────────────────────────────────────────────────────┘
+
+┌─ QUICK TROUBLESHOOTING ───────────────────────────────────────────────────┐
+│                                                                            │
+│ Problem: No OAK-D devices found                                            │
+│ Fix: lsusb | grep 03e7                                                     │
+│      Try different USB port or powered USB hub                            │
+│      Check cable is data-capable (not charge-only)                        │
+│                                                                            │
+│ Problem: Pipeline startup failed                                           │
+│ Fix: Check power supply (need 5V 3A)                                       │
+│      Use powered USB 3.0 hub                                               │
+│      Lower FPS in platform_config.py: rgb_fps=6                            │
+│                                                                            │
+│ Problem: Backend crashes after minutes                                     │
+│ Fix: free -h  (check memory, need >200MB free)                             │
+│      vcgencmd measure_temp  (check temp < 80°C)                            │
+│      Add heatsink/fan to Pi                                                │
+│                                                                            │
+└───────────────────────────────────────────────────────────────────────────┘
+
+┌─ DIAGNOSTIC COMMANDS ─────────────────────────────────────────────────────┐
+│ python diagnose_pi.py                    # Full diagnostic                 │
+│ python view_errors.py latest             # View latest error               │
+│ python view_errors.py list               # List all errors                 │
+│ python view_errors.py export             # Export all errors               │
+│ lsusb                                    # List USB devices                │
+│ lsusb -t                                 # USB device tree                 │
+│ dmesg | tail -50                         # System messages                 │
+│ free -h                                  # Memory usage                    │
+│ vcgencmd measure_temp                    # CPU temperature                 │
+│ top                                      # Process monitor                 │
+└───────────────────────────────────────────────────────────────────────────┘
+
+┌─ KEY SETTINGS (AUTOMATIC) ────────────────────────────────────────────────┐
+│ Platform Detection: Automatic via /proc/cpuinfo                           │
+│ USB Mode: USB2 (forced on Pi to prevent brownouts)                        │
+│ FPS: 8 on Pi, 10 on Windows                                               │
+│ Restart Attempts: 10 on Pi, 6 on Windows                                  │
+│ MedianFilter: OFF (critical for Pi stability)                             │
+└───────────────────────────────────────────────────────────────────────────┘
+
+┌─ IMPORTANT FILES ─────────────────────────────────────────────────────────┐
+│ platform_config.py                       # Platform detection              │
+│ error_logger.py                          # Error logging system            │
+│ diagnose_pi.py                           # Diagnostic tool                 │
+│ view_errors.py                           # View/export error logs          │
+│ ERROR_LOGGING_GUIDE.md                   # Error logging guide             │
+│ RASPBERRY_PI_TROUBLESHOOTING.md          # Full troubleshooting guide      │
+│ QUICK_START_PI.md                        # Quick start guide               │
+│ README_FIXES.md                          # Summary of all fixes            │
+└───────────────────────────────────────────────────────────────────────────┘
+
+┌─ SUCCESS INDICATORS ──────────────────────────────────────────────────────┐
+│ ✓ Diagnostic shows "Raspberry Pi: True"                                   │
+│ ✓ Diagnostic shows "USB Mode: USB2 (forced)"                              │
+│ ✓ Diagnostic shows "Found 1 OAK-D device(s)"                              │
+│ ✓ Diagnostic shows "[OK] Received frame!"                                 │
+│ ✓ curl http://localhost:8000/api/health returns {"ok":"true"}             │
+│ ✓ RGB stream works in browser                                             │
+│ ✓ No crashes for 10+ minutes                                              │
+└───────────────────────────────────────────────────────────────────────────┘
+
+┌─ GETTING HELP ────────────────────────────────────────────────────────────┐
+│ 1. python view_errors.py export --output all_errors.txt                   │
+│ 2. python diagnose_pi.py > diagnostic.txt                                 │
+│ 3. journalctl -u tebs-humdetector.service -n 500 > logs.txt               │
+│ 4. Share all_errors.txt, diagnostic.txt, and logs.txt                     │
+│                                                                            │
+│ Error logs location: error_logs/                                          │
+│ View latest error: python view_errors.py latest                           │
+└───────────────────────────────────────────────────────────────────────────┘
+
+╔══════════════════════════════════════════════════════════════════════════════╗
+║  For complete guide: cat RASPBERRY_PI_TROUBLESHOOTING.md                     ║
+╚══════════════════════════════════════════════════════════════════════════════╝
